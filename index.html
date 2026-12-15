@@ -3,33 +3,214 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Входящие заявки</title>
+  <title>Входящие заявки · Neowise</title>
   <style>
-    body { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; }
-    textarea { box-sizing: border-box; display: block; width: 100%; margin: .5rem 0; padding: .5rem; font: inherit; }
-    button { padding: .4rem .8rem; font: inherit; }
-    pre { white-space: pre-wrap; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f5f7fb; color: #192439; font: 1rem/1.5 system-ui, sans-serif; }
+    header { background: white; border-bottom: 1px solid #e2e7f0; }
+    header div, main { width: min(64rem, 92%); margin: auto; }
+    header div, label, h2, button { display: flex; align-items: center; gap: .6rem; }
+    header div { height: 4.5rem; font-size: 1.3rem; font-weight: 750; letter-spacing: -.04em; }
+    header span { margin-left: .5rem; padding-left: 1rem; border-left: 1px solid #d7ddea;
+      color: #596881; font-size: .9rem; font-weight: 500; letter-spacing: 0; }
+    main { padding: clamp(2rem, 7vh, 5rem) 0; }
+    h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.25rem); letter-spacing: -.035em; line-height: 1.25; }
+    p { margin: 0; }
+    main > p { color: #56657c; margin: .65rem 0 2rem; }
+    .workspace { display: grid; grid-template-columns: 1fr 1fr; background: white; overflow: hidden;
+      border: 1px solid #dfe5ef; border-radius: 1rem; box-shadow: 0 6px 24px #21345e08; }
+    form, section { min-width: 0; padding: clamp(1.25rem, 3vw, 2rem); }
+    section { display: flex; flex-direction: column; border-left: 1px solid #e2e7f0; }
+    label, h2 { margin: 0 0 1.2rem; font-size: 1.125rem; letter-spacing: -.02em; font-weight: 650; }
+    .icon { width: 1.3rem; height: 1.3rem; fill: none; stroke: #335ce5; stroke-width: 1.8;
+      stroke-linejoin: round; stroke-linecap: round; }
+    textarea { width: 100%; display: block; padding: .9rem 1rem; resize: vertical; min-height: 8rem;
+      border: 1px solid #cbd3e1; border-radius: .65rem; font: inherit; color: inherit; }
+    textarea::placeholder { color: #68778e; }
+    textarea:focus, button:focus-visible { outline: 3px solid #dce5ff; border-color: #335ce5; }
+    textarea[aria-invalid] { border-color: #b62b32; }
+    #error:not(:empty) { color: #ae242c; margin-top: .4rem; font-size: .9rem; }
+    button { width: 100%; justify-content: center; font: inherit; font-weight: 600; cursor: pointer;
+      border: 1px solid transparent; border-radius: .65rem; padding: .75rem; margin-top: 1.25rem; }
+    form button { color: white; background: #3159df; }
+    form button:hover { background: #2145c1; }
+    form button:disabled { background: #596fae; cursor: wait; }
+    button .icon { stroke: currentColor; }
+    .empty { margin: auto; padding: 1rem 0; color: #5b6b83; text-align: center; max-width: 16rem; }
+    .empty svg { display: block; margin: 0 auto 1rem; }
+    #result:not(:empty) + .empty { display: none; }
+    #result:not(:empty), .answer { display: flex; flex-direction: column; flex: 1; }
+    .answer h3 { margin: 1.4rem 0 .4rem; font-size: 1rem; }
+    .topic { display: inline-block; margin-left: .4rem; color: #214ac4; background: #eaf0ff;
+      padding: .18rem .7rem; border-radius: 1rem; font-size: .9rem; font-weight: 600; }
+    .draft { overflow-wrap: anywhere; white-space: pre-wrap; margin-bottom: 1.25rem; }
+    .answer button { margin-top: auto; border-color: #cbd6ed; background: white; color: #274fc9; }
+    .answer button:hover { background: #f3f6ff; }
+    .manual { padding: 1.1rem; border-radius: .7rem; color: #794309; background: #fff5e2; }
+    .manual strong { display: block; margin-bottom: .35rem; }
+    @media (max-width: 46rem) {
+      header div { height: 3.75rem; }
+      main { padding: 1.5rem 0; }
+      main > p { margin-bottom: 1.25rem; }
+      .workspace { grid-template-columns: 1fr; }
+      section { border-left: 0; border-top: 1px solid #e2e7f0; }
+      textarea { height: 9rem; }
+      .empty svg { width: 4rem; height: auto; }
+    }
   </style>
 </head>
 <body>
-  <h1>Входящие заявки</h1>
-  <form>
-    <label for="message">Текст заявки</label>
-    <textarea id="message" rows="4"></textarea>
-    <button type="submit">Разобрать заявку</button>
-  </form>
-  <pre id="result" aria-live="polite"></pre>
+  <header>
+    <div>
+      <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32">
+        <path fill="#3159df" d="M1 29V8a5 5 0 0 1 5-5h3l14 15V3h8v21a5 5 0 0 1-5 5h-3L9 14v15z"/>
+      </svg>
+      Neowise <span>AI-помощник</span>
+    </div>
+  </header>
+  <main>
+    <h1>Входящие заявки</h1>
+    <p>AI предложит тему и черновик ответа. Вы решаете, что отправить клиенту.</p>
+    <div class="workspace">
+      <form>
+        <label for="message">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M8 18H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6l-5 4zM8 9h8M8 13h5"/>
+          </svg>
+          Текст заявки
+        </label>
+        <textarea id="message" aria-describedby="error" rows="7" placeholder="Например, когда доставят мой заказ?"></textarea>
+        <p id="error" role="alert"></p>
+        <button type="submit">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M10 4c1 6 2 8 8 9-6 1-7 3-8 9-1-6-2-8-8-9 6-1 7-3 8-9ZM19 2v6m-3-3h6"/>
+          </svg>
+          Разобрать заявку
+        </button>
+      </form>
+      <section aria-labelledby="result-title">
+        <h2 id="result-title">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM7 9h10M7 13h6"/>
+          </svg>
+          Результат разбора
+        </h2>
+        <div id="result" role="status" aria-live="polite"></div>
+        <div class="empty">
+          <svg aria-hidden="true" width="116" height="90" viewBox="0 0 116 90" fill="none">
+            <ellipse cx="57" cy="80" rx="43" ry="4" fill="#eaf0ff"/>
+            <g stroke="#7091eb" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M21 38 54 13q3-2 6 0l33 25v35q0 5-5 5H26q-5 0-5-5Z" fill="#bcd0ff"/>
+              <rect x="32" y="18" width="50" height="50" rx="5" fill="white"/>
+              <path d="M43 31h28M43 39h22M43 47h14"/>
+              <path d="m21 38 36 24 36-24v35q0 5-5 5H26q-5 0-5-5Z" fill="#e4edff"/>
+              <path d="m23 76 30-20q4-3 8 0l30 20" fill="#f1f6ff"/>
+              <path d="M95 7q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9ZM14 21v8m-4-4h8" fill="#d2e0ff"/>
+            </g>
+          </svg>
+          Здесь появятся тема заявки и черновик ответа
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <template id="ready">
+    <div class="answer">
+      <p>Тема <span class="topic"></span></p>
+      <h3>Черновик ответа</h3>
+      <p class="draft"></p>
+      <button type="button">Скопировать черновик</button>
+    </div>
+  </template>
+  <template id="manual">
+    <div class="manual">
+      <strong>Нужен ручной разбор</strong>
+      Не удалось подготовить черновик. Проверьте заявку и ответьте клиенту вручную.
+    </div>
+  </template>
+
   <script type="module">
     const form = document.querySelector("form");
+    const message = document.querySelector("#message");
+    const submit = form.querySelector("button");
+    const error = document.querySelector("#error");
     const result = document.querySelector("#result");
+    const topics = new Map([
+      ["delivery", "Доставка"], ["pricing", "Цены"], ["other", "Другое"],
+    ]);
+    let pending;
+
+    function resetResult() {
+      pending?.abort();
+      pending = null;
+      submit.disabled = false;
+      result.replaceChildren();
+      error.textContent = "";
+      message.removeAttribute("aria-invalid");
+    }
+
+    function invalidInput() {
+      result.replaceChildren();
+      error.textContent = "Введите текст заявки.";
+      message.setAttribute("aria-invalid", "true");
+      message.focus();
+    }
+
+    function showDraft({ topic, draft }) {
+      const answer = document.querySelector("#ready").content.cloneNode(true);
+      answer.querySelector(".topic").textContent = topics.get(topic);
+      answer.querySelector(".draft").textContent = draft;
+      const copy = answer.querySelector("button");
+      copy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(draft);
+          copy.textContent = "Скопировано";
+        } catch {
+          copy.textContent = "Выделите и скопируйте текст вручную";
+        }
+      });
+      result.replaceChildren(answer);
+    }
+
+    async function requestTriage(text, signal) {
+      try {
+        const reply = await fetch("/api/triage", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+          signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]),
+        });
+        const data = await reply.json();
+        if (reply.status === 400 && data?.status === "invalid_input") return data;
+        if (reply.ok && data?.status === "ready" && topics.has(data.topic)
+            && typeof data.draft === "string" && data.draft.trim()) {
+          return data;
+        }
+      } catch {
+        // При сетевой ошибке или битом JSON менеджер тоже может ответить вручную.
+      }
+      return { status: "manual_review" };
+    }
+
+    message.addEventListener("input", resetResult);
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const reply = await fetch("/api/triage", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: document.querySelector("#message").value }),
-      });
-      result.textContent = JSON.stringify(await reply.json(), null, 2);
+      resetResult();
+      const text = message.value.trim();
+      if (!text) return invalidInput();
+
+      const controller = new AbortController();
+      pending = controller;
+      submit.disabled = true;
+      result.textContent = "Разбираем заявку…";
+      const data = await requestTriage(text, controller.signal);
+      if (pending !== controller) return;
+
+      pending = null;
+      submit.disabled = false;
+      if (data.status === "invalid_input") return invalidInput();
+      if (data.status === "ready") return showDraft(data);
+      result.replaceChildren(document.querySelector("#manual").content.cloneNode(true));
     });
   </script>
 </body>
